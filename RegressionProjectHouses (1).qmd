@@ -1,0 +1,98 @@
+---
+title: "Regression Analysis Project"
+author: "Alwin Chen, James Lund, Ian Revilla"
+format: html
+editor: visual
+---
+
+## Intro
+
+Housing prices differ for many different factors such as location, size, and the age of the home. In this regression analysis, we want to study the relationship between the price of a house and number of rooms it has. While doing so, we want to see if this relationship is influenced by whether or not the houses are connected to the main road.
+
+## Data Source
+
+The data set being used for this project is a Housing Prices data set linked below.
+
+https://www.kaggle.com/datasets/yasserh/housing-prices-dataset
+
+We chose this data set as it provided lots of detailed housing information, including variables such as price, number of bedrooms, number of bathrooms, the area, and so on. We felt that this gave us lots of flexibility to pick what we wanted to analyze. However, the location of the houses were unlisted as well as the currency of the price. Please keep this in mind if the regression results seem unusually large. For the sake of basic understanding, we will be assuming the price is listed in dollars.
+
+For the regression analysis, we are using the "price" variable as our dependent, the "\# bedrooms" as our independent continuous variable, and the "mainroad" variable as our independent dummy.
+
+Through this data set, we are looking for the correlation between the number of bedrooms in a house and the prices, as well as if the houses are connected to the main road or not. We expect that with the number of bedrooms in a house increasing, the price will increase as well. For houses with less bedrooms, we expect the price to be much cheaper.
+
+## Methodology
+
+We are using the following packages to help us with this project:
+
+-   Rio: used to import the data set into R
+-   Tidyverse/dplyr: used to change our data set through commands like mutate() and ifelse()
+
+Everything else is done with base R.
+
+## Importing the Dataset
+
+In order to import the data, we first load the rio and tidyverse packages. Then we simply import our data under the name "DataHouse."
+
+```{r}
+#| echo: true
+#| warning: false
+#| message: false
+
+library(rio)
+library(tidyverse)
+
+DataHouse=import("Housing.csv.xlsx")
+```
+
+## Manipulating variables
+
+In this step we are selecting our wanted variables (price, \# of rooms, mainroad) to get them into a separate data set. Along with this, we are changing the names of variables so that we can have them in Upper Camel casing. Then we will change our dummy variable (now MainRoad) into binary using the mutate() and ifelse() command.
+
+```{r}
+#| echo: true
+#| warning: false
+#| message: false
+
+
+DataHouseVariables = select(DataHouse, 
+                             price, 
+                             bedrooms, 
+                             mainroad)
+
+DataHouseVariables = rename(DataHouseVariables, 
+                             Price = price, 
+                             Bedrooms = bedrooms, 
+                             MainRoad = mainroad)
+
+DataHouseVariables = mutate(DataHouseVariables, 
+                             MainRoadBinary = ifelse(MainRoad == "yes", 1, 0))
+
+view(DataHouseVariables)
+```
+
+##Regression Analysis To run the linear regression, we use the lm() command, with "PriceDollar" as our dependent variable, "Bedrooms" as our independent continuous variable, and "MainRoad" as our independent dummy variable. This is all done with the data from our previous step "DataHouseVariables", and is put under the name "HouseRegression." Then we use the summary() command to get the data from the regression.
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+HouseRegression = lm(Price ~ Bedrooms + MainRoadBinary, data = DataHouseVariables)
+
+summary(HouseRegression)
+```
+
+## Interpretation
+
+The coefficient for the intercept is 597152. This number is the predicted price of a house with no bedrooms and no connections to the main road. The p-value for the intercept is quite large at 0.0818, meaning it is not statistically significant.
+
+The coefficient for the Bedrooms variable is 937978, meaning that there is an increase in price of \$937978\* for every bedroom added to the house. This statistic is very significant, as the p-value is extremely small at \<2e-16.
+
+The coefficient for MainRoadBinary is 1616767. This means that houses connected to the main road are priced \$1616767 higher than those that are not. Since the p value is also small at 9.47e-15, it is highly significant.
+
+\*Remember that since the currency is unknown, dollars is simply a placeholder.
+
+## Conclusion
+
+Through this regression analysis, we studied how the number of bedrooms and connections to main roads affect the housing prices. We used the price, number of rooms, and whether or not they were connected to a main road to find correlations between the three. Our predictions were correct, as we guessed that an increased number of rooms would lead to an increase in price.
